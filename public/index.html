@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CampusDrop · Swiggy for hostels</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <main class="phone" id="phone">
+      <header class="top">
+        <div>
+          <div class="brand">Campus<span>Drop</span></div>
+          <button class="hostel-pick" id="hostelBtn">…</button>
+        </div>
+        <span class="mode" id="modeTag">mock</span>
+      </header>
+
+      <section id="view" class="view"></section>
+
+      <nav class="tabs">
+        <button data-tab="home" class="on">🏠<span>Home</span></button>
+        <button data-tab="cart">🛒<span>Room cart</span><i id="cartDot"></i></button>
+        <button data-tab="orders">📦<span>Pickup</span></button>
+        <button data-tab="squad">🎉<span>Squad</span></button>
+        <button data-tab="ops">📊<span>Captain</span></button>
+      </nav>
+    </main>
+
+    <aside class="console" id="console">
+      <div class="console-head">
+        <b>Swiggy MCP calls</b>
+        <small id="logMode"></small>
+      </div>
+      <p class="console-sub">Every tool call the prototype makes, newest first.</p>
+      <ol id="log"></ol>
+    </aside>
+  </div>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-card" id="sheetBody"></div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
