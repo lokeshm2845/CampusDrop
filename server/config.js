@@ -1,4 +1,4 @@
-﻿// reads .env if it's there (node >= 20.12 has this built in, so no dotenv)
+// reads .env if it's there (node >= 20.12 has this built in, so no dotenv)
 try {
   process.loadEnvFile();
 } catch {

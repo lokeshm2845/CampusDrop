@@ -1,4 +1,4 @@
-﻿// Offline stand-in for the Swiggy Food + Dineout MCP servers.
+// Offline stand-in for the Swiggy Food + Dineout MCP servers.
 // Tool names and argument names follow the public Builders Club reference
 // (mcp.swiggy.com/builders/docs/reference). Response shapes are our best guess
 // at the structuredContent - client.js normalises both this and the live one.

@@ -1,4 +1,4 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import { config, hostels } from './config.js';
 import { callTool, getLog, normRestaurants, normMenu, normCart, withClient } from './mcp/client.js';
 import { feeFor, nextTier, economics, REGULAR_FEE, TIERS } from './campus/pricing.js';

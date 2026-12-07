@@ -1,4 +1,4 @@
-﻿// Sample restaurants around a campus. All names are made up.
+// Sample restaurants around a campus. All names are made up.
 // Prices are roughly what we saw around our college on the app (Nov 2026), rounded.
 // tags drive the planner: main / side / drink / dessert, plus spicy, late, share
 

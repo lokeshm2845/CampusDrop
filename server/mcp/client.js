@@ -1,4 +1,4 @@
-﻿// One place where every Swiggy MCP call goes through.
+// One place where every Swiggy MCP call goes through.
 // mock mode -> mockSwiggy.js, live mode -> real servers over streamable HTTP.
 // Every call is logged so the UI can show judges exactly which tools were hit.
 

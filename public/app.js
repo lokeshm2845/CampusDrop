@@ -1,4 +1,4 @@
-﻿// CampusDrop front end. Plain JS, no build step - open and go.
+// CampusDrop front end. Plain JS, no build step - open and go.
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
