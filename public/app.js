@@ -183,6 +183,8 @@ function go(tab) {
   state.menuCtx = null;
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   view.scrollTop = 0;
+  // clear the old tab at once so a slow request never leaves stale content on screen
+  view.innerHTML = '<div style="padding:30px 0;text-align:center"><span class="spin"></span></div>';
   // entrance animation on tab switch only, not on live refreshes
   view.classList.add('enter');
   clearTimeout(go.t);
