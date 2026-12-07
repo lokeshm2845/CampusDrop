@@ -49,6 +49,13 @@ $('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet' && !$
 
 const EMOJI = { Biryani: '🍛', Pizza: '🍕', Thali: '🍱', 'North Indian': '🍱', Chinese: '🥡', Momos: '🥟', Snacks: '🍜', 'South Indian': '🥞', Rolls: '🌯', Desserts: '🍰', Cafe: '☕', BBQ: '🍢', Seafood: '🦐' };
 const emojiFor = (cuisines = []) => EMOJI[cuisines.find((c) => EMOJI[c])] || '🍽️';
+// soft colour wash behind each restaurant's thumbnail, picked by cuisine
+const TINT = { Biryani: '#ffe3c2,#ffc58f', Pizza: '#ffe0d6,#ffb59c', Thali: '#fff0c2,#ffd978', 'North Indian': '#fff0c2,#ffd978', Chinese: '#ffd9d9,#ffa9a9', Momos: '#e4f0ff,#b9d6ff', Snacks: '#fff3d6,#ffd98a', 'South Indian': '#e3f6e9,#b4e6c5', Rolls: '#f3e6ff,#d8b8ff', Desserts: '#ffe3f0,#ffb8d6', Cafe: '#efe5dc,#d9c0a8' };
+const thumb = (cuisines = [], big = false) => {
+  const t = (TINT[cuisines.find((c) => TINT[c])] || '#f1f1f4,#dcdce4').split(',');
+  return `<div class="ph${big ? ' big' : ''}" style="background:linear-gradient(135deg,${t[0]},${t[1]})">${emojiFor(cuisines)}</div>`;
+};
+const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 
 function timeLeft(iso) {
   const ms = new Date(iso) - Date.now();
@@ -176,6 +183,10 @@ function go(tab) {
   state.menuCtx = null;
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   view.scrollTop = 0;
+  // entrance animation on tab switch only, not on live refreshes
+  view.classList.add('enter');
+  clearTimeout(go.t);
+  go.t = setTimeout(() => view.classList.remove('enter'), 600);
   ({ home, cart: cartView, orders: ordersView, squad, ops })[tab]();
 }
 
@@ -200,8 +211,12 @@ function windowCard(w) {
 
 async function home() {
   view.innerHTML = `
+    <div class="hello">
+      <small>${greet()}${saved.me ? ', ' + esc(state.me) : ''} 👋</small>
+      <h1>What's the room craving?</h1>
+    </div>
     <div class="card buddy">
-      <h3>🤖 Budget Buddy</h3>
+      <h3><span class="spark">✦</span> Budget Buddy <em>AI</em></h3>
       <p>Tell it how many of you, the budget and the mood. It builds the cart.</p>
       <div class="ask"><input id="ask" placeholder="4 of us, ₹600, veg, something spicy"><button id="askGo">Plan</button></div>
       <div class="chips">
@@ -231,11 +246,12 @@ async function loadRestaurants(q) {
     const { restaurants } = await api('/restaurants?q=' + encodeURIComponent(q || 'popular'));
     box.innerHTML = restaurants.length ? restaurants.map((r) => `
       <div class="card rest" data-r="${r.id}">
-        <div class="ph">${emojiFor(r.cuisines)}</div>
-        <div style="flex:1">
+        ${thumb(r.cuisines, true)}
+        <div style="flex:1;min-width:0">
           <h4>${esc(r.name)}</h4>
-          <div class="meta">${esc(r.cuisines.join(', '))} · ${esc(r.costForTwo)}</div>
-          <div class="meta"><span class="rating">★ ${r.rating}</span> &nbsp;arrives with the drop</div>
+          <div class="meta"><span class="rating">★ ${r.rating}</span> · ${esc(r.costForTwo)}</div>
+          <div class="meta ell">${esc(r.cuisines.join(', '))}</div>
+          <div class="offer">Pooled delivery from ${rupee(state.windows.find((w) => w.id === state.windowId)?.fee ?? 25)}</div>
         </div>
       </div>`).join('') : '<p class="muted">Nothing matched. Try "biryani" or "maggi".</p>';
     box.querySelectorAll('[data-r]').forEach((el) => (el.onclick = () => menuView(el.dataset.r)));
@@ -529,7 +545,7 @@ async function loadDine(q) {
   if (!box) return;
   box.innerHTML = restaurants.map((p) => `
     <div class="card rest" data-d="${p.id}">
-      <div class="ph">${emojiFor(p.cuisines)}</div>
+      ${thumb(p.cuisines)}
       <div style="flex:1"><h4>${esc(p.name)}</h4>
         <div class="meta">${esc(p.cuisines.join(', '))} · ${esc(p.area)} · ${rupee(p.costForTwo)} for two</div>
         <div class="meta"><span class="rating">★ ${p.avgRating}</span> <span style="color:var(--green)">${esc(p.offer)}</span></div></div>
@@ -587,13 +603,20 @@ async function ops() {
 async function pollLog() {
   try {
     const { calls } = await api('/mcp-log');
-    $('#log').innerHTML = calls.map((c) => `
-      <li class="${c.ok ? '' : 'err'} ${c.server === 'dineout' ? 'dine' : ''}">
+    // only redraw when something new arrived, and animate just the new rows
+    const sig = calls.length + ':' + (calls[0] ? calls[0].tool + calls[0].ms + (calls[0].at || '') : '');
+    if (sig !== pollLog.sig) {
+      const fresh = pollLog.sig === undefined ? 0 : Math.max(0, calls.length - (pollLog.n || 0)) || 1;
+      pollLog.sig = sig;
+      pollLog.n = calls.length;
+      $('#log').innerHTML = calls.map((c, k) => `
+      <li class="${k < fresh ? 'new' : ''} ${c.ok ? '' : 'err'} ${c.server === 'dineout' ? 'dine' : ''}">
         <div><span class="tool">${esc(c.server)}.${esc(c.tool)}</span> <span style="color:#6b7280">${c.ms}ms</span></div>
         <div class="args">${esc(JSON.stringify(c.args))}</div>
         ${c.note ? `<div style="color:#fbbf24">${esc(c.note)}</div>` : ''}
         <div class="res">${c.ok ? '→ ' + esc(c.preview || '') : '✗ ' + esc(c.error)}</div>
       </li>`).join('');
+    }
   } catch {
     /* server restarting, try again */
   }
